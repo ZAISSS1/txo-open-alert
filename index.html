@@ -55,7 +55,7 @@ th{color:var(--mute);font-weight:600;font-size:12px}
 .stats span{font-size:11px;color:var(--mute)}
 .note{font-size:12px;color:var(--mute)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-@media (max-width:560px){.two{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.hero .big{font-size:26px}.go .b .p{font-size:22px}}
+@media (max-width:560px){table{font-size:12px}th,td{padding:6px 2px}.pill{padding:1px 6px}.two{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.hero .big{font-size:26px}.go .b .p{font-size:22px}}
 </style>
 </head>
 <body>
@@ -117,7 +117,7 @@ fetch('data.json?'+Date.now()).then(r=>r.json()).then(D=>{
  $('#hint').textContent=' 參考：通常是價外約 0.3%（明天到期）～0.9%（4 天以上到期）的那檔，以開盤報價為準。';
  $('#hist').innerHTML='<tr><th>日期</th><th>準備</th><th>開盤</th><th>跳空</th><th>觸發</th><th>開→收</th></tr>'+D.history.map(h=>{
   const prep=[h.call?'<span class="pill pc">Call</span>':'',h.put?'<span class="pill pp">Put</span>':''].join(' ')||'<span class="note">—</span>';
-  const t=h.side==='C'?'<span class="pill pc">買 Call</span>':h.side==='P'?'<span class="pill pp">買 Put</span>':'';
+  const t=h.side==='C'?'<span class="pill pc">✔Call</span>':h.side==='P'?'<span class="pill pp">✔Put</span>':'';
   return `<tr><td>${h.d}</td><td>${prep}</td><td>${fmt(h.open)}</td><td class="${h.gap>0?'pos':h.gap<0?'neg':''}">${h.gap>0?'+':''}${h.gap}%</td><td>${t}</td><td class="${h.oc>0?'pos':'neg'}">${h.oc>0?'+':''}${h.oc}%</td></tr>`}).join('');
  $('#stats').innerHTML=`<div><b>${bt.n}</b><span>筆數（每年約18）</span></div><div><b class="pos">${sgn(bt.total)}</b><span>總損益</span></div><div><b>${bt.win}%</b><span>勝率</span></div><div><b class="neg">${fmt(bt.dd)}</b><span>最大回撤</span></div>`;
  $('#years').innerHTML='<tr><th>年</th><th>筆數</th><th>Call</th><th>Put</th><th>勝率</th><th>損益</th></tr>'+bt.years.map(y=>`<tr><td>${y.y}</td><td>${y.n}</td><td>${y.c}</td><td>${y.p}</td><td>${y.win}%</td><td class="${y.pnl>0?'pos':'neg'}">${sgn(y.pnl)}</td></tr>`).join('');
