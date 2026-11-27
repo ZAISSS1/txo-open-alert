@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>台指開盤選擇權提醒</title>
+<link rel="icon" href="icon.svg">
+<meta name="robots" content="noindex">
+<style>
+:root{--bg:#f4f2ed;--card:#fff;--ink:#141414;--mute:#8a877f;--line:#e6e3dc;--up:#d92d20;--down:#079455;--soft:#f7f6f2;--gold:#b88a1b}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f0f10;--card:#1a1a1c;--ink:#f2f1ee;--mute:#9b988f;--line:#2b2b2e;--soft:#222225}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,'Segoe UI','Noto Sans TC','Microsoft JhengHei',sans-serif;line-height:1.55}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 60px}
+header{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+header .logo{width:40px;height:40px;border-radius:12px;background:var(--ink);display:grid;place-items:center}
+header h1{font-size:20px;margin:0;letter-spacing:.5px}
+header small{color:var(--mute);display:block;font-size:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;margin-bottom:14px;animation:up .5s ease both}
+@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.hero{background:var(--ink);color:var(--bg);border:0;position:relative;overflow:hidden}
+.hero .k{font-size:12px;opacity:.65;letter-spacing:1px}
+.hero .big{font-size:30px;font-weight:900;margin:6px 0 2px}
+.hero .sub{font-size:13px;opacity:.7}
+.hero::after{content:"";position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.12),transparent 70%);animation:pulse 4s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.25)}}
+.go{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.go .b{background:rgba(255,255,255,.08);border-radius:14px;padding:14px}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .go .b{background:rgba(0,0,0,.06)}}
+.go .b .t{font-size:13px;font-weight:800}
+.go .b .p{font-size:26px;font-weight:900;letter-spacing:.5px}
+.go .b.off{opacity:.35}
+.go .b .n{font-size:12px;opacity:.7}
+.up{color:#ff6b5e}.dn{color:#3ddc97}
+h2{font-size:15px;margin:0 0 12px;display:flex;align-items:center;gap:8px}
+h2 .tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--soft);color:var(--mute)}
+.chk{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px dashed var(--line);font-size:14px}
+.chk:first-of-type{border-top:0}
+.chk b{white-space:nowrap}
+.ok{color:var(--down)}.no{color:var(--mute)}
+.steps{counter-reset:s;margin:0;padding:0;list-style:none}
+.steps li{position:relative;padding:0 0 14px 40px;font-size:14px}
+.steps li::before{counter-increment:s;content:counter(s);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:800;font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:7px 4px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--mute);font-weight:600;font-size:12px}
+.scroll{overflow-x:auto}
+.pos{color:var(--up);font-weight:700}.neg{color:var(--down);font-weight:700}
+.pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:800}
+.pc{background:#fde8e6;color:var(--up)}.pp{background:#e2f6ec;color:var(--down)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.stats div{background:var(--soft);border-radius:12px;padding:10px;text-align:center}
+.stats b{display:block;font-size:18px}
+.stats span{font-size:11px;color:var(--mute)}
+.note{font-size:12px;color:var(--mute)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:560px){.two{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.hero .big{font-size:26px}.go .b .p{font-size:22px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <div class="logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="4" y="8" width="5" height="10" rx="1" fill="#3ddc97"/><rect x="13" y="3" width="6" height="16" rx="1" fill="#ff6b5e"/><path d="M16 1v2M16 19v4M6.5 5v3M6.5 18v3" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg></div>
+ <div><h1>台指開盤選擇權提醒</h1><small id="upd">載入中…</small></div>
+</header>
+
+<section class="card hero" id="hero"></section>
+
+<div class="two">
+ <section class="card"><h2>買 Call 條件 <span class="tag">前一天收盤就知道</span></h2><div id="cc"></div></section>
+ <section class="card"><h2>買 Put 條件 <span class="tag">前一天收盤就知道</span></h2><div id="pc"></div></section>
+</div>
+
+<section class="card">
+ <h2>08:45 開盤怎麼做</h2>
+ <ol class="steps">
+  <li><b>看台指期開盤價</b>：到上面的門檻價就進場，沒到就整天不做。</li>
+  <li><b>買最近到期</b>的週選擇權，挑開盤價 <b>≤ 100 點裡最貴的那一檔</b>，買 <b>2 口</b>（約 9,000～10,000 元）。<span id="hint" class="note"></span></li>
+  <li>立刻掛 <b>10 倍</b>限價賣單（例：95 點買 → 掛 950 賣）。</li>
+  <li>沒到 10 倍就在 <b>13:45 收盤前</b>賣掉。<b>不設停損</b>（回測停損全部比較差）。</li>
+ </ol>
+ <p class="note">開盤頭幾分鐘價格亂，用開盤價附近的限價單；不要等回檔（回測掛低接 −10%～−50% 都大幅變差，大賺的日子不會回檔）。</p>
+</section>
+
+<section class="card">
+ <h2>最近 40 個交易日 <span class="tag">準備好＝前一天條件成立</span></h2>
+ <div class="scroll"><table id="hist"></table></div>
+</section>
+
+<section class="card">
+ <h2>回測（2019～2026/11，2 口 ≤100 點、10 倍停利、不停損）</h2>
+ <div class="stats" id="stats"></div>
+ <div class="scroll" style="margin-top:12px"><table id="years"></table></div>
+ <h2 style="margin-top:18px">最近 12 筆回測交易</h2>
+ <div class="scroll"><table id="recent"></table></div>
+ <p class="note">損益＝2 口合計，已扣手續費每口 50 元＋交易稅 0.1%。依回測數字，不保證未來；不是投資建議。最大回撤約 3.8 萬，10 萬本金一次 2 口是上限。</p>
+</section>
+</div>
+
+<script>
+const $=s=>document.querySelector(s), fmt=n=>n==null?'—':Number(n).toLocaleString('zh-TW');
+const sgn=n=>(n>0?'+':'')+fmt(Math.round(n));
+fetch('data.json?'+Date.now()).then(r=>r.json()).then(D=>{
+ const p=D.plan, bt=D.backtest;
+ $('#upd').textContent=`依 ${p.based_on} 收盤 ${fmt(p.close)} 計算・更新 ${p.updated}`;
+ const head={CALL:'下一個交易日：可能買 Call',PUT:'下一個交易日：可能買 Put',BOTH:'下一個交易日：Call、Put 都可能',NONE:'下一個交易日：不做'}[p.action];
+ $('#hero').innerHTML=`<div class="k">下一個交易日 08:45 開盤</div><div class="big">${head}</div>
+  <div class="sub">${p.action==='NONE'?'條件都沒成立，明天整天休息。':'開盤價到門檻才進場，沒到就不做。'}</div>
+  <div class="go">
+   <div class="b ${p.call?'':'off'}"><div class="t up">買 Call</div><div class="p">${p.call?'≥ '+fmt(p.call_px):'—'}</div><div class="n">${p.call?'開盤比昨收高 0.5% 以上':'條件沒成立'}</div></div>
+   <div class="b ${p.put?'':'off'}"><div class="t dn">買 Put</div><div class="p">${p.put?'≤ '+fmt(p.put_px):'—'}</div><div class="n">${p.put?'開盤比昨收低 0.3% 以上':'條件沒成立'}</div></div>
+  </div>`;
+ const ck=a=>a.map(c=>`<div class="chk"><span>${c.ok?'<b class="ok">✔</b>':'<b class="no">✕</b>'} ${c.t}</span><b class="${c.ok?'ok':'no'}">${c.v}</b></div>`).join('');
+ $('#cc').innerHTML=ck(p.checks.call)+`<div class="chk"><span>觸發：開盤 ≥ 昨收 × 1.005</span><b>${fmt(p.call_px)}</b></div>`;
+ $('#pc').innerHTML=ck(p.checks.put)+`<div class="chk"><span>觸發：開盤 ≤ 昨收 × 0.997</span><b>${fmt(p.put_px)}</b></div>`;
+ $('#hint').textContent=' 參考：通常是價外約 0.3%（明天到期）～0.9%（4 天以上到期）的那檔，以開盤報價為準。';
+ $('#hist').innerHTML='<tr><th>日期</th><th>準備</th><th>開盤</th><th>跳空</th><th>觸發</th><th>開→收</th></tr>'+D.history.map(h=>{
+  const prep=[h.call?'<span class="pill pc">Call</span>':'',h.put?'<span class="pill pp">Put</span>':''].join(' ')||'<span class="note">—</span>';
+  const t=h.side==='C'?'<span class="pill pc">買 Call</span>':h.side==='P'?'<span class="pill pp">買 Put</span>':'';
+  return `<tr><td>${h.d}</td><td>${prep}</td><td>${fmt(h.open)}</td><td class="${h.gap>0?'pos':h.gap<0?'neg':''}">${h.gap>0?'+':''}${h.gap}%</td><td>${t}</td><td class="${h.oc>0?'pos':'neg'}">${h.oc>0?'+':''}${h.oc}%</td></tr>`}).join('');
+ $('#stats').innerHTML=`<div><b>${bt.n}</b><span>筆數（每年約18）</span></div><div><b class="pos">${sgn(bt.total)}</b><span>總損益</span></div><div><b>${bt.win}%</b><span>勝率</span></div><div><b class="neg">${fmt(bt.dd)}</b><span>最大回撤</span></div>`;
+ $('#years').innerHTML='<tr><th>年</th><th>筆數</th><th>Call</th><th>Put</th><th>勝率</th><th>損益</th></tr>'+bt.years.map(y=>`<tr><td>${y.y}</td><td>${y.n}</td><td>${y.c}</td><td>${y.p}</td><td>${y.win}%</td><td class="${y.pnl>0?'pos':'neg'}">${sgn(y.pnl)}</td></tr>`).join('');
+ $('#recent').innerHTML='<tr><th>日期</th><th>方向</th><th>履約價</th><th>買進</th><th>盤中最高</th><th>賣出</th><th>損益</th></tr>'+bt.recent.slice().reverse().map(r=>`<tr><td>${r.d}</td><td>${r.side==='C'?'<span class="pill pc">Call</span>':'<span class="pill pp">Put</span>'}</td><td>${fmt(r.K)}</td><td>${r.eo}</td><td>${r.hi}（${(r.hi/r.eo).toFixed(1)}倍）</td><td>${r.xp}</td><td class="${r.pnl>0?'pos':'neg'}">${sgn(r.pnl)}</td></tr>`).join('');
+}).catch(e=>{$('#upd').textContent='資料載入失敗：'+e});
+</script>
+</body>
+</html>
