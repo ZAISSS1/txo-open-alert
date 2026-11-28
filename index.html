@@ -76,9 +76,9 @@ th{color:var(--mute);font-weight:600;font-size:12px}
  <h2>08:45 開盤怎麼做</h2>
  <ol class="steps">
   <li><b>看台指期開盤價</b>：到上面的門檻價就進場，沒到就整天不做。</li>
-  <li><b>買最近到期</b>的週選擇權，挑開盤價 <b>≤ 100 點裡最貴的那一檔</b>，買 <b>2 口</b>（約 9,000～10,000 元）。<span id="hint" class="note"></span></li>
-  <li>立刻掛 <b>10 倍</b>限價賣單（例：95 點買 → 掛 950 賣）。</li>
-  <li>沒到 10 倍就在 <b>13:45 收盤前</b>賣掉。<b>不設停損</b>（回測停損全部比較差）。</li>
+  <li><b>買最近到期</b>的週選擇權，挑開盤價 <b>25～50 點裡最貴的那一檔</b>，買 <b>4 口</b>（約 5,000～10,000 元）。<div id="hint" class="note"></div></li>
+  <li>買到後立刻掛兩張限價賣單：<b>2 口掛 8 倍</b>、<b>2 口掛 20 倍</b>（例：45 點買 → 2 口掛 360、2 口掛 900）。</li>
+  <li>沒成交的在 <b>13:45 收盤前</b>全部賣掉。<b>不設停損</b>（回測停損全部比較差）。</li>
  </ol>
  <p class="note">開盤頭幾分鐘價格亂，用開盤價附近的限價單；不要等回檔（回測掛低接 −10%～−50% 都大幅變差，大賺的日子不會回檔）。</p>
 </section>
@@ -89,12 +89,12 @@ th{color:var(--mute);font-weight:600;font-size:12px}
 </section>
 
 <section class="card">
- <h2>回測（2019～2026/11，2 口 ≤100 點、10 倍停利、不停損）</h2>
+ <h2>回測（2019～2026/11，4 口 25～50 點、2 口 8 倍＋2 口 20 倍、不停損）</h2>
  <div class="stats" id="stats"></div>
  <div class="scroll" style="margin-top:12px"><table id="years"></table></div>
  <h2 style="margin-top:18px">最近 12 筆回測交易</h2>
  <div class="scroll"><table id="recent"></table></div>
- <p class="note">損益＝2 口合計，已扣手續費每口 50 元＋交易稅 0.1%。依回測數字，不保證未來；不是投資建議。最大回撤約 3.8 萬，10 萬本金一次 2 口是上限。</p>
+ <p class="note">損益＝4 口合計，已扣手續費每口 50 元＋交易稅 0.1%；賣出欄＝8 倍那 2 口／20 倍那 2 口的賣價。2026/11/05 起是網站實際訊號、用期交所日資料推算。買價用當天第一筆成交，實際可能不同。依回測數字，不保證未來；不是投資建議。最大回撤約 3.7 萬。</p>
 </section>
 </div>
 
@@ -114,7 +114,8 @@ fetch('data.json?'+Date.now()).then(r=>r.json()).then(D=>{
  const ck=a=>a.map(c=>`<div class="chk"><span>${c.ok?'<b class="ok">✔</b>':'<b class="no">✕</b>'} ${c.t}</span><b class="${c.ok?'ok':'no'}">${c.v}</b></div>`).join('');
  $('#cc').innerHTML=ck(p.checks.call)+`<div class="chk"><span>觸發：開盤 ≥ 昨收 × 1.005</span><b>${fmt(p.call_px)}</b></div>`;
  $('#pc').innerHTML=ck(p.checks.put)+`<div class="chk"><span>觸發：開盤 ≤ 昨收 × 0.997</span><b>${fmt(p.put_px)}</b></div>`;
- $('#hint').textContent=' 參考：通常是價外約 0.3%（明天到期）～0.9%（4 天以上到期）的那檔，以開盤報價為準。';
+ const H=p.hint||{}, hs=(sd,lab,w)=>{const x=H[sd];return x?`<div style="margin-top:6px">📍 <b>${lab} 推薦履約價 ${fmt(x.K)}</b>（${fmt(x.lo)}～${fmt(x.hi)}），${H.contract}，${H.expiry.slice(5)} 到期。開盤每比門檻${w} 100 點，履約價也往${w}移 100 點。</div>`:''};
+ $('#hint').innerHTML=(p.call?hs('C','Call','高'):'')+(p.put?hs('P','Put','低'):'')+'<div style="margin-top:4px">推薦是用前一天收盤的選擇權價格推估（回測誤差中位約 40 點）；開盤時以「25～50 點裡最貴那檔」為準。</div>';
  $('#hist').innerHTML='<tr><th>日期</th><th>準備</th><th>開盤</th><th>跳空</th><th>觸發</th><th>開→收</th></tr>'+D.history.map(h=>{
   const prep=[h.call?'<span class="pill pc">Call</span>':'',h.put?'<span class="pill pp">Put</span>':''].join(' ')||'<span class="note">—</span>';
   const t=h.side==='C'?'<span class="pill pc">✔Call</span>':h.side==='P'?'<span class="pill pp">✔Put</span>':'';
