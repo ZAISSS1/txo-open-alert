@@ -56,7 +56,7 @@ th{color:var(--mute);font-weight:600;font-size:12px}
 .note{font-size:12px;color:var(--mute)}
 .sm{font-size:11px;color:var(--mute);line-height:1.35;margin-top:3px;white-space:nowrap}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-@media (max-width:560px){table{font-size:12px}th,td{padding:6px 2px}.pill{padding:1px 6px}.two{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.hero .big{font-size:26px}.go .b .p{font-size:22px}}
+@media (max-width:560px){.card{padding:14px 10px}table{font-size:11px}th,td{padding:5px 1px}.sm{font-size:10px}.pill{padding:1px 4px;font-size:11px}.two{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.hero .big{font-size:26px}.go .b .p{font-size:22px}}
 </style>
 </head>
 <body>
@@ -125,7 +125,7 @@ fetch('data.json?'+Date.now()).then(r=>r.json()).then(D=>{
   return `<tr><td>${h.d}</td><td>${prep}</td><td>${fmt(h.open)}</td><td class="${h.gap>0?'pos':h.gap<0?'neg':''}">${h.gap>0?'+':''}${h.gap}%</td><td>${t}</td><td class="${h.oc>0?'pos':'neg'}">${h.oc>0?'+':''}${h.oc}%</td></tr>`}).join('');
  $('#stats').innerHTML=`<div><b>${bt.n}</b><span>筆數（每年約18）</span></div><div><b class="pos">${sgn(bt.total)}</b><span>總損益</span></div><div><b>${bt.win}%</b><span>勝率</span></div><div><b class="neg">${fmt(bt.dd)}</b><span>最大回撤</span></div>`;
  $('#years').innerHTML='<tr><th>年</th><th>筆數</th><th>Call</th><th>Put</th><th>勝率</th><th>損益</th></tr>'+bt.years.map(y=>`<tr><td>${y.y}</td><td>${y.n}</td><td>${y.c}</td><td>${y.p}</td><td>${y.win}%</td><td class="${y.pnl>0?'pos':'neg'}">${sgn(y.pnl)}</td></tr>`).join('');
- $('#recent').innerHTML='<tr><th>日期</th><th>方向</th><th>履約價／合約</th><th>買進</th><th>盤中最高</th><th>賣出</th><th>損益</th></tr>'+bt.recent.slice().reverse().map(r=>`<tr><td>${r.d}</td><td>${r.side==='C'?'<span class="pill pc">Call</span>':'<span class="pill pp">Put</span>'}</td><td><b>${fmt(r.K)}</b>${r.cl?`<div class="sm">${r.cl.replace('・','<br>')}</div>`:''}</td><td>${r.eo}</td><td>${r.hi}<div class="sm">${(r.hi/r.eo).toFixed(1)}倍</div></td><td>${r.xp}</td><td class="${r.pnl>0?'pos':'neg'}">${sgn(r.pnl)}</td></tr>`).join('');
+ $('#recent').innerHTML='<tr><th>日期</th><th>方向</th><th>履約價／合約</th><th>買進</th><th>盤中最高</th><th>賣出</th><th>損益</th></tr>'+bt.recent.slice().reverse().map(r=>`<tr><td>${r.d}</td><td>${r.side==='C'?'<span class="pill pc">Call</span>':'<span class="pill pp">Put</span>'}</td><td><b>${fmt(r.K)}</b>${r.cl?`<div class="sm">${r.cl.replace('・','<br>')}</div>`:''}</td><td>${r.eo}</td><td>${r.hi}<div class="sm">${(r.hi/r.eo).toFixed(1)}倍</div></td><td>${String(r.xp).replace('／','<br>')}</td><td class="${r.pnl>0?'pos':'neg'}">${sgn(r.pnl)}</td></tr>`).join('');
 }).catch(e=>{$('#upd').textContent='資料載入失敗：'+e});
 </script>
 </body>
