@@ -114,7 +114,7 @@ fetch('data.json?'+Date.now()).then(r=>r.json()).then(D=>{
  const ck=a=>a.map(c=>`<div class="chk"><span>${c.ok?'<b class="ok">✔</b>':'<b class="no">✕</b>'} ${c.t}</span><b class="${c.ok?'ok':'no'}">${c.v}</b></div>`).join('');
  $('#cc').innerHTML=ck(p.checks.call)+`<div class="chk"><span>觸發：開盤 ≥ 昨收 × 1.005</span><b>${fmt(p.call_px)}</b></div>`;
  $('#pc').innerHTML=ck(p.checks.put)+`<div class="chk"><span>觸發：開盤 ≤ 昨收 × 0.997</span><b>${fmt(p.put_px)}</b></div>`;
- const H=p.hint||{}, hs=(sd,lab,w)=>{const x=H[sd];return x?`<div style="margin-top:6px">📍 <b>${lab} 推薦履約價 ${fmt(x.K)}</b>（${fmt(x.lo)}～${fmt(x.hi)}），${H.contract}，${H.expiry.slice(5)} 到期。開盤每比門檻${w} 100 點，履約價也往${w}移 100 點。</div>`:''};
+ const H=p.hint||{}, hs=(sd,lab,w)=>{const x=H[sd];return x?`<div style="margin-top:6px">📍 <b>${lab}：${H.label||H.contract}，履約價 ${fmt(x.K)}</b>（${fmt(x.lo)}～${fmt(x.hi)}）。開盤每比門檻${w} 100 點，履約價也往${w}移 100 點。</div>`:''};
  $('#hint').innerHTML=(p.call?hs('C','Call','高'):'')+(p.put?hs('P','Put','低'):'')+'<div style="margin-top:4px">推薦是用前一天收盤的選擇權價格推估（回測誤差中位約 40 點）；開盤時以「25～50 點裡最貴那檔」為準。</div>';
  $('#hist').innerHTML='<tr><th>日期</th><th>準備</th><th>開盤</th><th>跳空</th><th>觸發</th><th>開→收</th></tr>'+D.history.map(h=>{
   const prep=[h.call?'<span class="pill pc">Call</span>':'',h.put?'<span class="pill pp">Put</span>':''].join(' ')||'<span class="note">—</span>';
