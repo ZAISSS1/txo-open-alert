@@ -106,17 +106,21 @@ const sgn=n=>(n>0?'+':'')+fmt(Math.round(n));
 fetch('data.json?'+Date.now()).then(r=>r.json()).then(D=>{
  const p=D.plan, bt=D.backtest;
  $('#upd').textContent=`依 ${p.based_on} 收盤 ${fmt(p.close)} 計算・更新 ${p.updated}`;
- const head={CALL:'下一個交易日：可能買 Call',PUT:'下一個交易日：可能買 Put',BOTH:'下一個交易日：Call、Put 都可能',NONE:'下一個交易日：不做'}[p.action];
- $('#hero').innerHTML=`<div class="k">下一個交易日 08:45 開盤</div><div class="big">${head}</div>
-  <div class="sub">${p.action==='NONE'?'條件都沒成立，明天整天休息。':'開盤價到門檻才進場，沒到就不做。'}</div>
+ const H=p.hint||{}, tw=new Date(Date.now()+8*3600e3).toISOString().slice(0,10), nd=H.next_day||'';
+ const isToday=nd===tw, wk='日一二三四五六'[new Date(nd+'T00:00:00').getDay()]||'';
+ const dlab=nd?`${isToday?'今天':'下一個交易日'} ${+nd.slice(5,7)}/${+nd.slice(8)}（${wk}）`:'下一個交易日';
+ const head={CALL:'可能買 Call',PUT:'可能買 Put',BOTH:'Call、Put 都可能',NONE:'不做'}[p.action];
+ const what=(sd)=>{const x=H[sd];return x?`<div class="n" style="margin-top:6px;color:#111"><b>${H.label||H.contract}</b><br>履約價約 <b>${fmt(x.K)}</b>（${fmt(x.lo)}～${fmt(x.hi)}）<br>25～50 點最貴那檔 4 口<br>2 口掛 8 倍、2 口掛 20 倍</div>`:''};
+ $('#hero').innerHTML=`<div class="k">${dlab} 08:45 開盤</div><div class="big">${dlab.split(' ')[0]}：${head}</div>
+  <div class="sub">${p.action==='NONE'?'條件都沒成立，整天休息。':'開盤價到門檻才進場，沒到就不做。'}</div>
   <div class="go">
-   <div class="b ${p.call?'':'off'}"><div class="t up">買 Call</div><div class="p">${p.call?'≥ '+fmt(p.call_px):'—'}</div><div class="n">${p.call?'開盤比昨收高 0.5% 以上':'條件沒成立'}</div></div>
-   <div class="b ${p.put?'':'off'}"><div class="t dn">買 Put</div><div class="p">${p.put?'≤ '+fmt(p.put_px):'—'}</div><div class="n">${p.put?'開盤比昨收低 0.3% 以上':'條件沒成立'}</div></div>
+   <div class="b ${p.call?'':'off'}"><div class="t up">買 Call</div><div class="p">${p.call?'≥ '+fmt(p.call_px):'—'}</div><div class="n">${p.call?'開盤比昨收高 0.5% 以上':'條件沒成立'}</div>${p.call?what('C'):''}</div>
+   <div class="b ${p.put?'':'off'}"><div class="t dn">買 Put</div><div class="p">${p.put?'≤ '+fmt(p.put_px):'—'}</div><div class="n">${p.put?'開盤比昨收低 0.3% 以上':'條件沒成立'}</div>${p.put?what('P'):''}</div>
   </div>`;
  const ck=a=>a.map(c=>`<div class="chk"><span>${c.ok?'<b class="ok">✔</b>':'<b class="no">✕</b>'} ${c.t}</span><b class="${c.ok?'ok':'no'}">${c.v}</b></div>`).join('');
  $('#cc').innerHTML=ck(p.checks.call)+`<div class="chk"><span>觸發：開盤 ≥ 昨收 × 1.005</span><b>${fmt(p.call_px)}</b></div>`;
  $('#pc').innerHTML=ck(p.checks.put)+`<div class="chk"><span>觸發：開盤 ≤ 昨收 × 0.997</span><b>${fmt(p.put_px)}</b></div>`;
- const H=p.hint||{}, hs=(sd,lab,w)=>{const x=H[sd];return x?`<div style="margin-top:6px">📍 <b>${lab}：${H.label||H.contract}，履約價 ${fmt(x.K)}</b>（${fmt(x.lo)}～${fmt(x.hi)}）。開盤每比門檻${w} 100 點，履約價也往${w}移 100 點。</div>`:''};
+ const hs=(sd,lab,w)=>{const x=H[sd];return x?`<div style="margin-top:6px">📍 <b>${lab}：${H.label||H.contract}，履約價 ${fmt(x.K)}</b>（${fmt(x.lo)}～${fmt(x.hi)}）。開盤每比門檻${w} 100 點，履約價也往${w}移 100 點。</div>`:''};
  $('#hint').innerHTML=(p.call?hs('C','Call','高'):'')+(p.put?hs('P','Put','低'):'')+'<div style="margin-top:4px">推薦是用前一天收盤的選擇權價格推估（回測誤差中位約 40 點）；開盤時以「25～50 點裡最貴那檔」為準。</div>';
  $('#hist').innerHTML='<tr><th>日期</th><th>準備</th><th>開盤</th><th>跳空</th><th>觸發／買哪檔</th><th>開→收</th></tr>'+D.history.map(h=>{
   const prep=[h.call?'<span class="pill pc">Call</span>':'',h.put?'<span class="pill pp">Put</span>':''].join(' ')||'<span class="note">—</span>';
