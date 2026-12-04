@@ -91,7 +91,7 @@ th{color:var(--mute);font-weight:600;font-size:12px}
 </section>
 
 <section class="card">
- <h2>回測（2019～2026/11，4 口 25～50 點、2 口 8 倍＋2 口 20 倍、不停損）</h2>
+ <h2>回測（2019～<span id="btto">2026/11</span>，4 口 25～50 點、2 口 8 倍＋2 口 20 倍、不停損）</h2>
  <div class="stats" id="stats"></div>
  <div class="scroll" style="margin-top:12px"><table id="years"></table></div>
  <h2 style="margin-top:18px">最近 12 筆回測交易</h2>
@@ -106,6 +106,7 @@ const sgn=n=>(n>0?'+':'')+fmt(Math.round(n));
 fetch('data.json?'+Date.now()).then(r=>r.json()).then(D=>{
  const p=D.plan, bt=D.backtest;
  $('#upd').textContent=`依 ${p.based_on} 收盤 ${fmt(p.close)} 計算・更新 ${p.updated}`;
+ if(D.history&&D.history[0]) $('#btto').textContent=D.history[0].d.replace(/-/g,'/')+' 資料';
  const H=p.hint||{}, tw=new Date(Date.now()+8*3600e3).toISOString().slice(0,10), nd=H.next_day||'';
  const isToday=nd===tw, wk='日一二三四五六'[new Date(nd+'T00:00:00').getDay()]||'';
  const dlab=nd?`${isToday?'今天':'下一個交易日'} ${+nd.slice(5,7)}/${+nd.slice(8)}（${wk}）`:'下一個交易日';
