@@ -84,7 +84,8 @@ table{font-size:11px}th,td{padding:6px 2px}}
 <div class="scroll"><table id="hist"></table></div><div class="sm" style="margin-top:10px">合約代碼：W＝週三到期週選、F＝週五到期週選、月選＝每月第 3 個週三到期；W4＝當月第 4 個週三。</div></section>
 <section><div class="sh"><div><div class="k">BACKTEST</div><div class="h">回測（2019～<span id="btto">2026/11</span>，4 口）</div></div></div>
 <div class="stats" id="stats"></div><div class="scroll"><table id="years"></table></div>
-<details open><summary>最近 12 筆回測交易</summary><div class="scroll"><table id="recent"></table></div></details></section>
+<details open><summary id="allsum">全部交易</summary><div class="scroll"><table id="recent"></table></div>
+<div class="sm" style="margin-top:8px">2026/11/05 起為網站實際訊號（每天收盤後用期交所日資料重算損益）；之前為回測。條件欄：昨天高低差÷前60天中位、昨收位置、近5日／近10日漲跌。賣出欄＝8 倍那 2 口／20 倍那 2 口。</div></details></section>
 <footer>規則｜買 Call：昨天高低差 ≥ 前 60 天中位 × 1.4、昨收位置 &lt; 75%、近 5 天漲 &lt; 1%，且開盤 ≥ 昨收 × 1.005<br>
 買 Put：近 10 天跌 ≥ 2%、近 5 天跌幅沒超過 3%，且開盤 ≤ 昨收 × 0.997<br>
 下單｜最近到期、開盤價 25～50 點最貴那檔 4 口；2 口掛 8 倍＋2 口掛 20 倍，沒成交 13:45 前賣；不停損<br>
@@ -126,6 +127,8 @@ fetch('data.json?'+Date.now()).then(r=>r.json()).then(D=>{
   return `<tr><td>${h.d.slice(5)}</td><td>${prep}</td><td>${fmt(h.open)}</td><td class="${h.gap>0?'pos':h.gap<0?'neg':''}">${h.gap>0?'+':''}${h.gap}%</td><td>${t}</td><td class="${h.oc>0?'pos':'neg'}">${h.oc>0?'+':''}${h.oc}%</td></tr>`}).join('');
  $('#stats').innerHTML=`<div><b>${bt.n}</b><span>筆數（每年約 18）</span></div><div><b class="pos">${sgn(bt.total)}</b><span>總損益</span></div><div><b>${bt.win}%</b><span>勝率</span></div><div><b class="neg">${fmt(bt.dd)}</b><span>最大回撤</span></div>`;
  $('#years').innerHTML='<tr><th>年</th><th>筆數</th><th>Call</th><th>Put</th><th>勝率</th><th>損益</th></tr>'+bt.years.map(y=>`<tr><td>${y.y}</td><td>${y.n}</td><td>${y.c}</td><td>${y.p}</td><td>${y.win}%</td><td class="${y.pnl>0?'pos':'neg'}">${sgn(y.pnl)}</td></tr>`).join('');
- $('#recent').innerHTML='<tr><th>日期</th><th>方向</th><th>履約價</th><th>買進</th><th>盤中最高</th><th>賣出</th><th>損益</th></tr>'+bt.recent.slice().reverse().map(r=>`<tr><td>${r.d.slice(5)}</td><td>${r.side==='C'?'<span class="pill pc">Call</span>':'<span class="pill pp">Put</span>'}</td><td><b>${fmt(r.K)}</b>${r.cl?`<div class="sm">${r.cl.replace('・','<br>')}</div>`:''}</td><td>${r.eo}</td><td>${r.hi}<div class="sm">${(r.hi/r.eo).toFixed(1)}倍</div></td><td>${String(r.xp).replace('／','<br>')}</td><td class="${r.pnl>0?'pos':'neg'}">${sgn(r.pnl)}</td></tr>`).join('');
+ const TR=D.trades||[], nl=TR.filter(t=>t.src==='網站'), lt=nl.reduce((a,t)=>a+t.pnl,0);
+ $('#allsum').textContent=`全部交易 ${TR.length} 筆（網站實際 ${nl.length} 筆、合計 ${sgn(lt)}）`;
+ $('#recent').innerHTML='<tr><th>日期</th><th>來源</th><th>方向</th><th>開盤／跳空</th><th>進場條件</th><th>履約價</th><th>買進</th><th>盤中最高</th><th>賣出</th><th>損益(4口)</th><th>累計</th></tr>'+TR.map(r=>`<tr><td>${r.d}</td><td>${r.src==='網站'?'<span class="pill pc">網站</span>':'<span class="sm">回測</span>'}</td><td>${r.side==='C'?'<span class="pill pc">Call</span>':'<span class="pill pp">Put</span>'}</td><td>${fmt(r.open)}<div class="sm ${r.gap>0?'pos':'neg'}">${r.gap>0?'+':''}${r.gap}%</div></td><td class="sm">${r.rngr}倍・${r.cpos}%<br>5日${r.r5>0?'+':''}${r.r5}%・10日${r.r10>0?'+':''}${r.r10}%</td><td><b>${fmt(r.K)}</b>${r.cl?`<div class="sm">${r.cl.replace('・','<br>')}</div>`:''}</td><td>${r.eo}</td><td>${r.hi}<div class="sm">${(r.hi/r.eo).toFixed(1)}倍</div></td><td>${String(r.xp).replace('／','<br>')}</td><td class="${r.pnl>0?'pos':'neg'}">${sgn(r.pnl)}</td><td>${fmt(r.cum)}</td></tr>`).join('');
 }).catch(e=>{$('#up').textContent='資料載入失敗：'+e});
 </script></body></html>
