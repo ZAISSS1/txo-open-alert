@@ -108,6 +108,21 @@ fetch('data.json?'+Date.now()).then(r=>r.json()).then(D=>{
  $('#why').textContent=go?'開盤價到門檻才進場，沒到就整天不做。':'條件都沒成立，整天休息。';
  $('#ch').innerHTML=H.contract?`${H.label||H.contract}`:'最近到期週選';
  if(!go) $('#cref').innerHTML='<span class="ref">條件沒成立・不進場</span>';
+ const O=(isToday&&D.open&&D.open.date===tw)?D.open:null;   // 08:46 開盤確認結果
+ if(O){
+  const g=(O.gap>0?'+':'')+O.gap.toFixed(2)+'%', nm=O.side==='C'?'Call':'Put';
+  $('#hk').textContent=`TODAY・${nd.slice(5).replace('-','/')} 開盤已確認（${O.time}）`;
+  if(O.side){
+   document.documentElement.style.setProperty('--acc','#15803d');
+   $('#vv').textContent='今天買 '+nm; $('#ve').textContent='BUY';
+   $('#why').textContent=`開盤 ${fmt(O.open)}（${g}）到門檻。`+(O.K?`買 ${O.label||''} ${nm} 履約價 ${fmt(O.K)}，開盤 ${O.px} 點 × 4 口；立刻掛 2 口 ${O.tp1}（8倍）＋2 口 ${O.tp2}（20倍），沒成交 13:45 前賣，不停損。`:'自己挑 25～50 點裡最貴那檔 × 4 口，2 口掛 8 倍、2 口掛 20 倍，13:45 前賣。');
+  }else{
+   document.documentElement.style.setProperty('--acc','#b4232c');
+   $('#vv').textContent='今天不做'; $('#ve').textContent='NO TRADE';
+   $('#why').textContent=`開盤 ${fmt(O.open)}（${g}），沒到門檻（`+[p.call?'Call 要 ≥ '+fmt(p.call_px):'',p.put?'Put 要 ≤ '+fmt(p.put_px):''].filter(Boolean).join('／')+'），整天不用買。';
+  }
+ }
+ const trig=sd=>O?(O.side===sd?'ok':'ng'):'wait';
  const leg=(sd,nm,on,px,rule)=>{const x=H[sd];
   return `<div class="leg${on?'':' off'}">${on?'<div class="qty">× 4 口</div>':''}<div class="lt ${sd==='C'?'c':'p'}">${nm}</div>
   <div class="strike">${on&&x?fmt(x.K):'—'}</div><div class="px">${on?(sd==='C'?'≥ ':'≤ ')+fmt(px):'—'}<span>開盤門檻</span></div>
@@ -116,8 +131,8 @@ fetch('data.json?'+Date.now()).then(r=>r.json()).then(D=>{
   <div class="tip">${rule}</div></div>`};
  $('#legs').innerHTML=leg('C','CALL',p.call,p.call_px,'開盤比昨收高 0.5% 以上')+leg('P','PUT',p.put,p.put_px,'開盤比昨收低 0.3% 以上');
  let i=0; const C=(nm,c,st)=>`<div class="cond"><div class="ci">${String(++i).padStart(2,'0')}</div><div><div class="t">${c.t}</div><div class="s">${nm}</div></div><div class="cv"><div class="t">${c.v}</div></div><div class="chip ${st}">${{ok:'符合',ng:'不符合',wait:'看開盤'}[st]}</div></div>`;
- $('#conds').innerHTML=p.checks.call.map(c=>C('買 Call',c,c.ok?'ok':'ng')).join('')+C('買 Call',{t:'觸發：開盤 ≥ 昨收 × 1.005',v:fmt(p.call_px)},'wait')
-  +p.checks.put.map(c=>C('買 Put',c,c.ok?'ok':'ng')).join('')+C('買 Put',{t:'觸發：開盤 ≤ 昨收 × 0.997',v:fmt(p.put_px)},'wait');
+ $('#conds').innerHTML=p.checks.call.map(c=>C('買 Call',c,c.ok?'ok':'ng')).join('')+C('買 Call',{t:'觸發：開盤 ≥ 昨收 × 1.005',v:fmt(p.call_px)},trig('C'))
+  +p.checks.put.map(c=>C('買 Put',c,c.ok?'ok':'ng')).join('')+C('買 Put',{t:'觸發：開盤 ≤ 昨收 × 0.997',v:fmt(p.put_px)},trig('P'));
  const hs=(sd,lab,w)=>{const x=H[sd];return x?`<div style="margin-top:6px">📍 <b>${lab}：${H.label||H.contract}，履約價 ${fmt(x.K)}</b>（${fmt(x.lo)}～${fmt(x.hi)}）。開盤每比門檻${w} 100 點，履約價也往${w}移 100 點。</div>`:''};
  $('#hint').innerHTML=(p.call?hs('C','Call','高'):'')+(p.put?hs('P','Put','低'):'')+'<div style="margin-top:4px">推薦是用前一天收盤的選擇權價格推估（回測誤差中位約 40 點）；開盤時以「25～50 點裡最貴那檔」為準。</div>';
  $('#hist').innerHTML='<tr><th>日期</th><th>準備</th><th>開盤</th><th>跳空</th><th>觸發／買哪檔</th><th>開→收</th></tr>'+D.history.map(h=>{
