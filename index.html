@@ -123,11 +123,11 @@ fetch('data.json?'+Date.now()).then(r=>r.json()).then(D=>{
   }
  }
  const trig=sd=>O?(O.side===sd?'ok':'ng'):'wait';
- const leg=(sd,nm,on,px,rule)=>{const x=H[sd];
+ const leg=(sd,nm,on0,px,rule)=>{const on=on0&&(!O||O.side===sd), x=(O&&O.side===sd&&O.K)?{K:O.K,lo:O.K,hi:O.K}:H[sd];
   return `<div class="leg${on?'':' off'}">${on?'<div class="qty">× 4 口</div>':''}<div class="lt ${sd==='C'?'c':'p'}">${nm}</div>
   <div class="strike">${on&&x?fmt(x.K):'—'}</div><div class="px">${on?(sd==='C'?'≥ ':'≤ ')+fmt(px):'—'}<span>開盤門檻</span></div>
   <div class="grid"><div><span>權利金</span>25～50</div><div><span>2 口停利</span>8 倍</div><div><span>2 口停利</span>20 倍</div></div>
-  ${on?(x?`<div class="tip">推薦履約價 ${fmt(x.lo)}～${fmt(x.hi)}；開盤每比門檻${sd==='C'?'高':'低'} 100 點，履約價也跟著移 100 點</div>`:''):`<div class="flag">條件沒成立・不買這一腳</div>`}
+  ${on?(x?`<div class="tip">推薦履約價 ${fmt(x.lo)}～${fmt(x.hi)}；開盤每比門檻${sd==='C'?'高':'低'} 100 點，履約價也跟著移 100 點</div>`:''):`<div class="flag">${on0&&O?'開盤沒到門檻・今天不買':'條件沒成立・不買這一腳'}</div>`}
   <div class="tip">${rule}</div></div>`};
  $('#legs').innerHTML=leg('C','CALL',p.call,p.call_px,'開盤比昨收高 0.5% 以上')+leg('P','PUT',p.put,p.put_px,'開盤比昨收低 0.3% 以上');
  let i=0; const C=(nm,c,st)=>`<div class="cond"><div class="ci">${String(++i).padStart(2,'0')}</div><div><div class="t">${c.t}</div><div class="s">${nm}</div></div><div class="cv"><div class="t">${c.v}</div></div><div class="chip ${st}">${{ok:'符合',ng:'不符合',wait:'看開盤'}[st]}</div></div>`;
