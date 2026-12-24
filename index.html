@@ -10,7 +10,7 @@ header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;
 .brand{font-size:26px;font-weight:700;letter-spacing:-.03em}
 .brand span{display:block;font-weight:400;color:var(--mute);font-size:13px;margin-top:4px;letter-spacing:.08em}
 .date{text-align:right;font-size:12px;color:var(--mute);line-height:1.6;white-space:nowrap}.date b{display:block;color:var(--ink);font-size:15px;font-weight:600}
-.tabs{display:flex;gap:6px;margin:14px 0 0}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0}
 .tabs a{flex:1;text-align:center;padding:8px 4px;border:1px solid var(--line);border-radius:999px;font-size:13px;color:var(--mute);text-decoration:none;font-weight:600;white-space:nowrap}
 .tabs a b{font-variant-numeric:tabular-nums;margin-right:4px}
 .tabs a.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -69,7 +69,7 @@ table{font-size:11px}th,td{padding:6px 2px}}
 </style></head><body><div class="wrap">
 <header><div class="brand">選擇權-日內波段-交易工具<span>08:45 開盤買・25～50 點 4 口・8 倍／20 倍出場</span></div>
 <div class="date"><b id="dt">—</b><span id="up">載入中…</span></div></header>
-<nav class="tabs"><a href="https://zaisss1.github.io/txo-open-alert/" class="on"><b>08:45</b>日內波段</a><a href="https://zaisss1.github.io/reco/" class=""><b>12:00</b>週選跨式</a><a href="https://zaisss1.github.io/txo-mstraddle/" class=""><b>12:00</b>月選跨式</a><a href="https://zaisss1.github.io/txo-swing-alert/" class=""><b>13:30</b>月週波段</a></nav>
+<nav class="tabs"><a href="https://zaisss1.github.io/txo-open-alert/" class="on"><b>08:45</b>日內波段</a><a href="https://zaisss1.github.io/reco/" class=""><b>12:00</b>週選跨式</a><a href="https://zaisss1.github.io/txo-mstraddle/" class=""><b>12:00</b>月選跨式</a><a href="https://zaisss1.github.io/txo-swing-alert/" class=""><b>13:30</b>月週波段</a><a href="https://zaisss1.github.io/tw-crash-entry/" class=""><b>盤後</b>台股大跌進場工具</a></nav>
 <div class="hero"><div class="k" id="hk">TODAY</div><div class="verdict"><div class="v" id="vv">—</div><div class="e" id="ve"></div></div><div class="why" id="why"></div></div>
 <section><div class="sh"><div><div class="k">CONTRACT</div><div class="h" id="ch">—</div></div><span id="cref"></span></div><div class="legs" id="legs"></div></section>
 <section><div class="sh"><div><div class="k">CHECKLIST</div><div class="h">進場條件</div></div><div class="exp">前一天收盤就知道</div></div><div id="conds"></div></section>
@@ -108,31 +108,16 @@ fetch('data.json?'+Date.now()).then(r=>r.json()).then(D=>{
  $('#why').textContent=go?'開盤價到門檻才進場，沒到就整天不做。':'條件都沒成立，整天休息。';
  $('#ch').innerHTML=H.contract?`${H.label||H.contract}`:'最近到期週選';
  if(!go) $('#cref').innerHTML='<span class="ref">條件沒成立・不進場</span>';
- const O=(isToday&&D.open&&D.open.date===tw)?D.open:null;   // 08:46 開盤確認結果
- if(O){
-  const g=(O.gap>0?'+':'')+O.gap.toFixed(2)+'%', nm=O.side==='C'?'Call':'Put';
-  $('#hk').textContent=`TODAY・${nd.slice(5).replace('-','/')} 開盤已確認（${O.time}）`;
-  if(O.side){
-   document.documentElement.style.setProperty('--acc','#15803d');
-   $('#vv').textContent='今天買 '+nm; $('#ve').textContent='BUY';
-   $('#why').textContent=`開盤 ${fmt(O.open)}（${g}）到門檻。`+(O.K?`買 ${O.label||''} ${nm} 履約價 ${fmt(O.K)}，開盤 ${O.px} 點 × 4 口；立刻掛 2 口 ${O.tp1}（8倍）＋2 口 ${O.tp2}（20倍），沒成交 13:45 前賣，不停損。`:'自己挑 25～50 點裡最貴那檔 × 4 口，2 口掛 8 倍、2 口掛 20 倍，13:45 前賣。');
-  }else{
-   document.documentElement.style.setProperty('--acc','#b4232c');
-   $('#vv').textContent='今天不做'; $('#ve').textContent='NO TRADE';
-   $('#why').textContent=`開盤 ${fmt(O.open)}（${g}），沒到門檻（`+[p.call?'Call 要 ≥ '+fmt(p.call_px):'',p.put?'Put 要 ≤ '+fmt(p.put_px):''].filter(Boolean).join('／')+'），整天不用買。';
-  }
- }
- const trig=sd=>O?(O.side===sd?'ok':'ng'):'wait';
- const leg=(sd,nm,on0,px,rule)=>{const on=on0&&(!O||O.side===sd), x=(O&&O.side===sd&&O.K)?{K:O.K,lo:O.K,hi:O.K}:H[sd];
+ const leg=(sd,nm,on,px,rule)=>{const x=H[sd];
   return `<div class="leg${on?'':' off'}">${on?'<div class="qty">× 4 口</div>':''}<div class="lt ${sd==='C'?'c':'p'}">${nm}</div>
   <div class="strike">${on&&x?fmt(x.K):'—'}</div><div class="px">${on?(sd==='C'?'≥ ':'≤ ')+fmt(px):'—'}<span>開盤門檻</span></div>
   <div class="grid"><div><span>權利金</span>25～50</div><div><span>2 口停利</span>8 倍</div><div><span>2 口停利</span>20 倍</div></div>
-  ${on?(x?`<div class="tip">推薦履約價 ${fmt(x.lo)}～${fmt(x.hi)}；開盤每比門檻${sd==='C'?'高':'低'} 100 點，履約價也跟著移 100 點</div>`:''):`<div class="flag">${on0&&O?'開盤沒到門檻・今天不買':'條件沒成立・不買這一腳'}</div>`}
+  ${on?(x?`<div class="tip">推薦履約價 ${fmt(x.lo)}～${fmt(x.hi)}；開盤每比門檻${sd==='C'?'高':'低'} 100 點，履約價也跟著移 100 點</div>`:''):`<div class="flag">條件沒成立・不買這一腳</div>`}
   <div class="tip">${rule}</div></div>`};
  $('#legs').innerHTML=leg('C','CALL',p.call,p.call_px,'開盤比昨收高 0.5% 以上')+leg('P','PUT',p.put,p.put_px,'開盤比昨收低 0.3% 以上');
  let i=0; const C=(nm,c,st)=>`<div class="cond"><div class="ci">${String(++i).padStart(2,'0')}</div><div><div class="t">${c.t}</div><div class="s">${nm}</div></div><div class="cv"><div class="t">${c.v}</div></div><div class="chip ${st}">${{ok:'符合',ng:'不符合',wait:'看開盤'}[st]}</div></div>`;
- $('#conds').innerHTML=p.checks.call.map(c=>C('買 Call',c,c.ok?'ok':'ng')).join('')+C('買 Call',{t:'觸發：開盤 ≥ 昨收 × 1.005',v:fmt(p.call_px)},trig('C'))
-  +p.checks.put.map(c=>C('買 Put',c,c.ok?'ok':'ng')).join('')+C('買 Put',{t:'觸發：開盤 ≤ 昨收 × 0.997',v:fmt(p.put_px)},trig('P'));
+ $('#conds').innerHTML=p.checks.call.map(c=>C('買 Call',c,c.ok?'ok':'ng')).join('')+C('買 Call',{t:'觸發：開盤 ≥ 昨收 × 1.005',v:fmt(p.call_px)},'wait')
+  +p.checks.put.map(c=>C('買 Put',c,c.ok?'ok':'ng')).join('')+C('買 Put',{t:'觸發：開盤 ≤ 昨收 × 0.997',v:fmt(p.put_px)},'wait');
  const hs=(sd,lab,w)=>{const x=H[sd];return x?`<div style="margin-top:6px">📍 <b>${lab}：${H.label||H.contract}，履約價 ${fmt(x.K)}</b>（${fmt(x.lo)}～${fmt(x.hi)}）。開盤每比門檻${w} 100 點，履約價也往${w}移 100 點。</div>`:''};
  $('#hint').innerHTML=(p.call?hs('C','Call','高'):'')+(p.put?hs('P','Put','低'):'')+'<div style="margin-top:4px">推薦是用前一天收盤的選擇權價格推估（回測誤差中位約 40 點）；開盤時以「25～50 點裡最貴那檔」為準。</div>';
  $('#hist').innerHTML='<tr><th>日期</th><th>準備</th><th>開盤</th><th>跳空</th><th>觸發／買哪檔</th><th>開→收</th></tr>'+D.history.map(h=>{
